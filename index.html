@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Syne Canvas | 3:4 Poster Slider — Borderless & Refined</title>
+  <!-- Syne Font - bold, geometric, award-winning aesthetic -->
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 (minimal icons) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      background: #FFFFFF;  /* clean white background */
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    /* main slider container — pure, borderless, airy */
+    .slider-master {
+      width: 100%;
+      max-width: 620px;    /* comfortable for 3:4 poster with breathing room */
+      margin: 0 auto;
+      position: relative;
+      background: #FFFFFF;
+      padding: 1rem 1rem 1.8rem 1rem;
+      transition: all 0.3s ease;
+    }
+
+    /* viewport — NO border radius (border-radius: 0) */
+    .slider-viewport {
+      position: relative;
+      overflow: hidden;
+      background: #FFFFFF;
+      border-radius: 0px;   /* explicitly 0 — sharp, modern edge */
+      box-shadow: none;
+    }
+
+    .slides-track {
+      display: flex;
+      transition: transform 0.85s cubic-bezier(0.22, 0.92, 0.36, 1.02);
+      will-change: transform;
+    }
+
+    /* slide container: exact 3:4 aspect ratio, border-radius 0 */
+    .slide {
+      flex: 0 0 100%;
+      position: relative;
+      aspect-ratio: 3 / 4;   /* perfect 18x24" proportion */
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 0px;     /* NO rounded corners — sharp edges */
+    }
+
+    /* DUMMY IMAGES — ready to replace with your actual Canva posters (3:4 optimized) */
+    /* Image scaled down: using object-fit: contain + custom background for elegant framing */
+    /* This creates a "scaled down" effect inside the 3:4 box, with subtle shadow/depth */
+    .slide-img {
+      width: 88%;            /* scaled down from 100% -> breathing space */
+      height: 88%;           /* consistent scaling, poster feels artfully inset */
+      object-fit: cover;
+      display: block;
+      transition: transform 0.65s cubic-bezier(0.2, 0.9, 0.4, 1.2), filter 0.4s, box-shadow 0.4s;
+      filter: brightness(0.99) saturate(1.02);
+      box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0,0,0,0.02);
+      border-radius: 0px;    /* keep image corners sharp as well */
+    }
+
+    /* subtle hover: image slightly scales up but still within frame */
+    .slide:hover .slide-img {
+      transform: scale(1.02);
+      filter: brightness(1.01) saturate(1.02);
+      box-shadow: 0 20px 32px -12px rgba(0, 0, 0, 0.12);
+    }
+
+
+    /* index badge (minimal black/white, sharp) */
+    .slide-counter {
+      position: absolute;
+      top: 1.2rem;
+      right: 1.4rem;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      padding: 0.3rem 0.85rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      font-family: 'Syne', monospace;
+      letter-spacing: 0.5px;
+      color: #FFFFFF;
+      z-index: 12;
+      border: 0.5px solid rgba(255,255,255,0.2);
+      pointer-events: none;
+      border-radius: 0px;    /* square badge — modern */
+    }
+
+    /* navigation controls — black/white minimal */
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-top: 2.2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .nav-btn {
+      background: #FFFFFF;
+      border: 1px solid #E8E8E8;
+      width: 54px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.28s cubic-bezier(0.2, 0.9, 0.4, 1.2);
+      color: #111111;
+      font-size: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+      border-radius: 0px;    /* sharp square buttons for edge-to-edge aesthetic */
+    }
+
+    .nav-btn i {
+      transition: transform 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: #000000;
+      border-color: #000000;
+      color: #FFFFFF;
+      transform: scale(1.02);
+      box-shadow: 0 8px 20px -8px rgba(0,0,0,0.15);
+    }
+
+    .nav-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* dots / pagination — minimalist sharp micro-interactions */
+    .dots-container {
+      display: flex;
+      justify-content: center;
+      gap: 0.9rem;
+      margin-top: 1.8rem;
+      flex-wrap: wrap;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      background: #CCCCCC;
+      transition: all 0.35s cubic-bezier(0.34, 1.2, 0.64, 1);
+      cursor: pointer;
+      border-radius: 0px;    /* square dots — modern brutalist touch */
+      transform: rotate(0deg);
+    }
+
+    .dot.active {
+      width: 28px;
+      background: #000000;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.03);
+      border-radius: 0px;
+    }
+
+    /* award-level animation on slide change */
+    @keyframes posterGlide {
+      0% { opacity: 0.97; transform: scale(0.99); filter: blur(0.2px); }
+      100% { opacity: 1; transform: scale(1); filter: blur(0); }
+    }
+    .slide-active-effect {
+      animation: posterGlide 0.55s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards;
+    }
+
+    /* responsive: keep sharpness and scaling */
+    @media (max-width: 680px) {
+      body {
+        padding: 1rem;
+      }
+      .slider-master {
+        padding: 0.6rem;
+        max-width: 96%;
+      }
+      .slide-caption {
+        font-size: 0.65rem;
+        bottom: 1rem;
+        left: 1rem;
+        right: 1rem;
+        padding: 0.5rem 1rem;
+      }
+      .nav-btn {
+        width: 48px;
+        height: 48px;
+        font-size: 1.3rem;
+      }
+      .slide-img {
+        width: 82%;
+        height: 92%;
+      }
+      .slide-counter {
+        font-size: 0.55rem;
+        top: 0.8rem;
+        right: 1rem;
+      }
+    }
+
+    /* maintain grab cursor */
+    .slides-track {
+      cursor: grab;
+    }
+    .slides-track:active {
+      cursor: grabbing;
+    }
+
+    /* font syne global */
+    body, button, .nav-btn, .dot, .slide-caption {
+      font-family: 'Syne', sans-serif;
+    }
+
+    /* extra subtle divider line for elegance */
+    .slider-master::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 5%;
+      width: 90%;
+      height: 1px;
+      background: #EFEFEF;
+      opacity: 0.6;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="slider-master">
+  <div class="slider-viewport">
+    <div class="slides-track" id="slidesTrack">
+      <!-- SLIDE 1 - DUMMY POSTER (3:4 ratio, ready for Canva 18x24" images) -->
+      <div class="slide" data-index="0">
+        <img class="slide-img" src="images/Poster1.png" alt="Canva Poster 1 - Botanical Essence">
+        <div class="slide-counter">01 / 04</div>
+      </div>
+      <!-- SLIDE 2 - abstract modern poster -->
+      <div class="slide" data-index="1">
+        <img class="slide-img" src="images/Poster2.png" alt="Canva Poster 2 - Liquid Motion">
+        <div class="slide-counter">02 / 04</div>
+      </div>
+      <!-- SLIDE 3 - urban poster with mood -->
+      <div class="slide" data-index="2">
+        <img class="slide-img" src="images/Poster3.png" alt="Canva Poster 3 - City Aura">
+        <div class="slide-counter">03 / 04</div>
+      </div>
+      <!-- SLIDE 4 - minimal abstract geometry -->
+      <div class="slide" data-index="3">
+        <img class="slide-img" src="images/Poster4.png" alt="Canva Poster 4 - Abstract Geometry">
+        <div class="slide-counter">04 / 04</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-controls">
+    <div class="nav-btn" id="prevSlideBtn"><i class="fas fa-chevron-left"></i></div>
+    <div class="nav-btn" id="nextSlideBtn"><i class="fas fa-chevron-right"></i></div>
+  </div>
+  <div class="dots-container" id="dotsContainer"></div>
+</div>
+
+<script>
+  (function() {
+    // ----- CONFIGURATION : BORDERLESS, SCALED, INFINITE LOOP -----
+    const track = document.getElementById('slidesTrack');
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const totalSlides = slides.length;  // = 4
+    let currentIndex = 0;
+    let isTransitioning = false;
+
+    // Helper: update transform position (respecting sharp no-radius layout)
+    function updateSliderPosition(instant = false) {
+      if (!track || slides.length === 0) return;
+      const slideWidth = slides[0].clientWidth;
+      const translateValue = -currentIndex * slideWidth;
+      if (instant) {
+        track.style.transition = 'none';
+        track.style.transform = `translateX(${translateValue}px)`;
+        // force reflow to reset transition
+        void track.offsetHeight;
+        track.style.transition = 'transform 0.85s cubic-bezier(0.22, 0.92, 0.36, 1.02)';
+      } else {
+        track.style.transform = `translateX(${translateValue}px)`;
+      }
+    }
+
+    // award-level micro animation on active slide (smooth poster reveal)
+    function animateCurrentSlide() {
+      const activeSlide = slides[currentIndex];
+      if (activeSlide) {
+        activeSlide.classList.remove('slide-active-effect');
+        void activeSlide.offsetWidth;
+        activeSlide.classList.add('slide-active-effect');
+        setTimeout(() => {
+          if (activeSlide) activeSlide.classList.remove('slide-active-effect');
+        }, 600);
+      }
+    }
+
+    // update dots + counters for consistency
+    function updateDotsAndMeta() {
+      const dots = document.querySelectorAll('.dot');
+      dots.forEach((dot, idx) => {
+        if (idx === currentIndex) {
+          dot.classList.add('active');
+        } else {
+          dot.classList.remove('active');
+        }
+      });
+      // sync each slide counter text (extra polish)
+      slides.forEach((slide, idx) => {
+        const counterSpan = slide.querySelector('.slide-counter');
+        if (counterSpan) {
+          const displayNumber = (idx + 1).toString().padStart(2, '0');
+          counterSpan.innerHTML = `${displayNumber} / ${totalSlides.toString().padStart(2, '0')}`;
+        }
+      });
+    }
+
+    // Core navigation: infinite loop (last -> first / first -> last)
+    function goToSlide(index) {
+      if (isTransitioning) return;
+      
+      let newIndex = index;
+      // Infinite wrap magic
+      if (newIndex < 0) {
+        newIndex = totalSlides - 1;
+      } else if (newIndex >= totalSlides) {
+        newIndex = 0;
+      }
+      
+      if (newIndex === currentIndex) return;
+      
+      isTransitioning = true;
+      currentIndex = newIndex;
+      
+      // apply smooth transition
+      updateSliderPosition(false);
+      updateDotsAndMeta();
+      
+      // after transition ends, unlock and apply animation
+      const onTransitionFinish = () => {
+        if (track) {
+          track.removeEventListener('transitionend', onTransitionFinish);
+        }
+        isTransitioning = false;
+        animateCurrentSlide();
+        // extra robustness after resize/alignment
+        const slideWidth = slides[0]?.clientWidth;
+        const expectedTransform = -currentIndex * slideWidth;
+        const currentTransform = track ? parseFloat(track.style.transform.replace('translateX(', '').replace('px)', '')) : 0;
+        if (Math.abs(currentTransform - expectedTransform) > 2) {
+          updateSliderPosition(true);
+        }
+      };
+      
+      if (track) {
+        track.addEventListener('transitionend', onTransitionFinish, { once: true });
+        // safety timeout in case transitionend fails
+        setTimeout(() => {
+          if (isTransitioning) {
+            isTransitioning = false;
+            animateCurrentSlide();
+          }
+        }, 950);
+      } else {
+        isTransitioning = false;
+        animateCurrentSlide();
+      }
+    }
+    
+    // next slide with wrap
+    function nextSlide() {
+      if (isTransitioning) return;
+      goToSlide(currentIndex + 1);
+    }
+    
+    // previous slide with wrap
+    function prevSlide() {
+      if (isTransitioning) return;
+      goToSlide(currentIndex - 1);
+    }
+    
+    // Build sharp dots (borderless style)
+    function buildDots() {
+      const container = document.getElementById('dotsContainer');
+      if (!container) return;
+      container.innerHTML = '';
+      for (let i = 0; i < totalSlides; i++) {
+        const dot = document.createElement('div');
+        dot.classList.add('dot');
+        if (i === currentIndex) dot.classList.add('active');
+        dot.setAttribute('data-index', i);
+        dot.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (isTransitioning) return;
+          const targetIdx = parseInt(dot.getAttribute('data-index'), 10);
+          if (targetIdx !== currentIndex) {
+            goToSlide(targetIdx);
+          }
+        });
+        container.appendChild(dot);
+      }
+    }
+    
+    // resize handler: keep perfect alignment, crucial for scaled images and 3:4
+    let resizeTimer;
+    function handleResize() {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (track && slides.length) {
+          const slideWidth = slides[0].clientWidth;
+          const newTransform = -currentIndex * slideWidth;
+          track.style.transition = 'none';
+          track.style.transform = `translateX(${newTransform}px)`;
+          void track.offsetHeight;
+          track.style.transition = 'transform 0.85s cubic-bezier(0.22, 0.92, 0.36, 1.02)';
+        }
+      }, 100);
+    }
+    
+    // Keyboard support: left/right arrows
+    function onKeyDown(e) {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevSlide();
+      }
+    }
+    
+    // Touch swipe for mobile devices (smooth)
+    let touchStartX = 0;
+    let touchEndX = 0;
+    function handleTouchStart(e) {
+      if (isTransitioning) return;
+      touchStartX = e.changedTouches[0].screenX;
+    }
+    function handleTouchEnd(e) {
+      if (isTransitioning) return;
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchEndX - touchStartX;
+      if (Math.abs(diff) > 40) {
+        if (diff > 0) {
+          prevSlide();
+        } else {
+          nextSlide();
+        }
+      }
+    }
+    
+    // initialize all components with borderless sharp design
+    function initSlider() {
+      buildDots();
+      updateDotsAndMeta();
+      // initial position: no transition flicker
+      if (track && slides.length) {
+        track.style.transition = 'none';
+        const slideWidth = slides[0].clientWidth;
+        track.style.transform = `translateX(0px)`;
+        void track.offsetHeight;
+        track.style.transition = 'transform 0.85s cubic-bezier(0.22, 0.92, 0.36, 1.02)';
+      }
+      // sync slide counters
+      slides.forEach((slide, idx) => {
+        const counterSpan = slide.querySelector('.slide-counter');
+        if (counterSpan) {
+          const displayNumber = (idx + 1).toString().padStart(2, '0');
+          counterSpan.innerHTML = `${displayNumber} / ${totalSlides.toString().padStart(2, '0')}`;
+        }
+      });
+      // entrance animation for first slide
+      setTimeout(() => {
+        animateCurrentSlide();
+      }, 200);
+      
+      // event listeners
+      const prevBtn = document.getElementById('prevSlideBtn');
+      const nextBtn = document.getElementById('nextSlideBtn');
+      if (prevBtn) prevBtn.addEventListener('click', prevSlide);
+      if (nextBtn) nextBtn.addEventListener('click', nextSlide);
+      window.addEventListener('resize', handleResize);
+      window.addEventListener('keydown', onKeyDown);
+      
+      const viewport = document.querySelector('.slider-viewport');
+      if (viewport) {
+        viewport.addEventListener('touchstart', handleTouchStart, { passive: true });
+        viewport.addEventListener('touchend', handleTouchEnd);
+      }
+    }
+    
+    // start when DOM ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initSlider);
+    } else {
+      initSlider();
+    }
+    
+    // final load alignment and safety
+    window.addEventListener('load', () => {
+      if (track && slides.length) {
+        const slideWidth = slides[0].clientWidth;
+        track.style.transition = 'none';
+        track.style.transform = `translateX(${-currentIndex * slideWidth}px)`;
+        void track.offsetHeight;
+        track.style.transition = 'transform 0.85s cubic-bezier(0.22, 0.92, 0.36, 1.02)';
+        updateDotsAndMeta();
+        animateCurrentSlide();
+      }
+    });
+  })();
+</script>
+</body>
+</html>
